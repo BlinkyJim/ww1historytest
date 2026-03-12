@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WWI Study Blitz — Test Tomorrow</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IM+Fell+English+SC&family=Source+Serif+4:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --parchment: #f2e8d5;
+    --parchment-dark: #e0d0b0;
+    --ink: #1a1208;
+    --olive: #4a5240;
+    --olive-light: #6b7a5e;
+    --rust: #8b3a1a;
+    --gold: #c8992a;
+    --gold-light: #e8bf60;
+    --red: #8b1a1a;
+    --cream: #faf5e8;
+    --shadow: rgba(26,18,8,0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    background-color: #2a2015;
+    background-image:
+      repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(255,255,255,0.01) 2px, rgba(255,255,255,0.01) 4px),
+      radial-gradient(ellipse at 20% 50%, #3a2d18 0%, #1a1208 70%);
+    min-height: 100vh;
+    color: var(--ink);
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--olive);
+    background-image: linear-gradient(180deg, #3d4535 0%, #4a5240 40%, #3a4130 100%);
+    border-bottom: 4px solid var(--gold);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(0,0,0,0.05) 40px, rgba(0,0,0,0.05) 41px);
+  }
+  .header-inner {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px 24px 20px;
+    position: relative;
+    text-align: center;
+  }
+  .header-badge {
+    display: inline-block;
+    border: 2px solid var(--gold);
+    color: var(--gold-light);
+    font-family: 'IM Fell English SC', serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    padding: 4px 16px;
+    margin-bottom: 10px;
+    background: rgba(0,0,0,0.2);
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: clamp(28px, 5vw, 48px);
+    color: var(--parchment);
+    line-height: 1.1;
+    text-shadow: 2px 3px 8px rgba(0,0,0,0.5);
+    letter-spacing: -0.5px;
+  }
+  .header h1 span { color: var(--gold-light); }
+  .header-sub {
+    color: var(--parchment-dark);
+    font-style: italic;
+    font-size: 14px;
+    margin-top: 8px;
+    opacity: 0.85;
+  }
+  .header-stars {
+    color: var(--gold);
+    font-size: 12px;
+    margin-top: 6px;
+    letter-spacing: 4px;
+  }
+
+  /* NAV */
+  .nav {
+    background: var(--parchment-dark);
+    border-bottom: 3px solid var(--rust);
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+  }
+  .nav-btn {
+    font-family: 'IM Fell English SC', serif;
+    font-size: 13px;
+    letter-spacing: 1px;
+    padding: 14px 22px;
+    border: none;
+    background: transparent;
+    color: var(--olive);
+    cursor: pointer;
+    transition: all 0.2s;
+    border-right: 1px solid rgba(0,0,0,0.15);
+    position: relative;
+  }
+  .nav-btn:last-child { border-right: none; }
+  .nav-btn.active {
+    background: var(--rust);
+    color: var(--parchment);
+  }
+  .nav-btn:hover:not(.active) {
+    background: rgba(139,58,26,0.12);
+    color: var(--rust);
+  }
+
+  /* WRAPPER */
+  .wrapper {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 28px 16px 60px;
+  }
+
+  /* SECTION */
+  .section { display: none; animation: fadeIn 0.35s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* NOTES SECTION */
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 18px;
+  }
+  .note-card {
+    background: var(--cream);
+    border: 1px solid var(--parchment-dark);
+    border-top: 4px solid var(--rust);
+    box-shadow: 3px 4px 16px var(--shadow);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .note-card.gold-top { border-top-color: var(--gold); }
+  .note-card.olive-top { border-top-color: var(--olive); }
+  .note-card-header {
+    background: var(--parchment-dark);
+    padding: 12px 16px 10px;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .note-card-icon { font-size: 20px; }
+  .note-card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .note-card-body { padding: 14px 16px; }
+  .note-card-body p { font-size: 13.5px; line-height: 1.65; color: #2a1e0e; margin-bottom: 8px; }
+  .note-card-body p:last-child { margin-bottom: 0; }
+  .note-card-body ul { margin: 6px 0 8px 18px; }
+  .note-card-body li { font-size: 13px; line-height: 1.6; color: #2a1e0e; margin-bottom: 3px; }
+  .note-card-body strong { color: var(--rust); }
+  .note-card-body em { color: var(--olive); font-style: italic; }
+  .fact-pill {
+    display: inline-block;
+    background: var(--rust);
+    color: white;
+    font-size: 11px;
+    font-family: 'IM Fell English SC', serif;
+    letter-spacing: 1px;
+    padding: 2px 10px;
+    border-radius: 20px;
+    margin: 3px 3px 3px 0;
+  }
+  .fact-pill.gold { background: var(--gold); color: var(--ink); }
+  .fact-pill.olive { background: var(--olive); }
+  .note-divider {
+    height: 1px;
+    background: var(--parchment-dark);
+    margin: 10px 0;
+  }
+  .wide-card { grid-column: 1 / -1; }
+
+  /* FLASHCARDS */
+  .fc-header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .fc-progress-bar {
+    background: rgba(255,255,255,0.15);
+    border-radius: 4px;
+    height: 6px;
+    margin: 10px auto;
+    max-width: 400px;
+    overflow: hidden;
+  }
+  .fc-progress-fill {
+    height: 100%;
+    background: var(--gold);
+    transition: width 0.4s ease;
+    border-radius: 4px;
+  }
+  .fc-counter {
+    font-family: 'IM Fell English SC', serif;
+    color: var(--gold-light);
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+  .fc-category-filter {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .cat-btn {
+    font-family: 'IM Fell English SC', serif;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 6px 14px;
+    border: 1.5px solid var(--gold);
+    background: transparent;
+    color: var(--gold-light);
+    cursor: pointer;
+    border-radius: 20px;
+    transition: all 0.2s;
+  }
+  .cat-btn.active, .cat-btn:hover {
+    background: var(--gold);
+    color: var(--ink);
+  }
+  .card-scene {
+    perspective: 1200px;
+    max-width: 660px;
+    margin: 0 auto 28px;
+    height: 280px;
+    cursor: pointer;
+  }
+  .card-inner {
+    width: 100%; height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4,0.2,0.2,1);
+  }
+  .card-inner.flipped { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+  .card-front {
+    background: linear-gradient(145deg, var(--cream) 0%, var(--parchment) 100%);
+    border: 2px solid var(--gold);
+  }
+  .card-back {
+    background: linear-gradient(145deg, var(--olive) 0%, #3a4130 100%);
+    border: 2px solid var(--gold-light);
+    transform: rotateY(180deg);
+  }
+  .card-label {
+    font-family: 'IM Fell English SC', serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin-bottom: 16px;
+    opacity: 0.6;
+  }
+  .card-front .card-label { color: var(--olive); }
+  .card-back .card-label { color: var(--gold-light); }
+  .card-q {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(16px, 3vw, 22px);
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .card-front .card-q { color: var(--ink); }
+  .card-back .card-q { color: var(--parchment); font-size: clamp(13px, 2.5vw, 17px); font-weight: 400; font-family: 'Source Serif 4', serif; }
+  .card-hint {
+    font-size: 11px;
+    opacity: 0.5;
+    margin-top: 16px;
+    font-style: italic;
+  }
+  .card-front .card-hint { color: var(--ink); }
+  .card-back .card-hint { color: var(--parchment); }
+  .card-cat-tag {
+    position: absolute;
+    top: 14px; right: 16px;
+    font-family: 'IM Fell English SC', serif;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--rust);
+    color: white;
+  }
+
+  .fc-controls {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    font-family: 'IM Fell English SC', serif;
+    font-size: 13px;
+    letter-spacing: 1px;
+    padding: 12px 26px;
+    border: 2px solid;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--rust);
+    border-color: var(--rust);
+    color: var(--parchment);
+  }
+  .btn-primary:hover { background: #a04420; border-color: #a04420; }
+  .btn-secondary {
+    background: transparent;
+    border-color: var(--gold);
+    color: var(--gold-light);
+  }
+  .btn-secondary:hover { background: var(--gold); color: var(--ink); }
+  .btn-outline {
+    background: transparent;
+    border-color: rgba(255,255,255,0.25);
+    color: rgba(255,255,255,0.7);
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold-light); }
+
+  /* QUIZ */
+  .quiz-wrap { max-width: 700px; margin: 0 auto; }
+  .quiz-q-header {
+    font-family: 'IM Fell English SC', serif;
+    color: var(--gold-light);
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+  .quiz-q-text {
+    background: var(--cream);
+    border: 1px solid var(--parchment-dark);
+    border-left: 5px solid var(--rust);
+    padding: 20px 22px;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(15px, 2.5vw, 19px);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.4;
+    margin-bottom: 18px;
+    box-shadow: 2px 3px 10px var(--shadow);
+  }
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  @media(max-width: 500px) { .quiz-options { grid-template-columns: 1fr; } }
+  .quiz-opt {
+    background: var(--cream);
+    border: 2px solid var(--parchment-dark);
+    padding: 14px 18px;
+    font-family: 'Source Serif 4', serif;
+    font-size: 13.5px;
+    color: var(--ink);
+    cursor: pointer;
+    text-align: left;
+    border-radius: 2px;
+    transition: all 0.2s;
+    line-height: 1.45;
+  }
+  .quiz-opt:hover { border-color: var(--gold); background: #fffbf0; }
+  .quiz-opt.correct { border-color: var(--olive); background: #e8f0e0; color: var(--olive); font-weight: 600; }
+  .quiz-opt.wrong { border-color: var(--red); background: #f8e8e8; color: var(--red); }
+  .quiz-opt:disabled { cursor: default; }
+  .quiz-feedback {
+    padding: 14px 18px;
+    border-radius: 2px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { background: #dff0d8; border-left: 4px solid var(--olive); color: #2d5016; }
+  .quiz-feedback.wrong { background: #f8e0e0; border-left: 4px solid var(--red); color: #6b1a1a; }
+  .quiz-score {
+    font-family: 'IM Fell English SC', serif;
+    text-align: center;
+    color: var(--gold-light);
+    font-size: 14px;
+    letter-spacing: 1px;
+    margin-bottom: 18px;
+  }
+  .quiz-result {
+    text-align: center;
+    background: var(--cream);
+    border: 2px solid var(--gold);
+    padding: 40px;
+    display: none;
+  }
+  .quiz-result.show { display: block; }
+  .result-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 64px;
+    font-weight: 900;
+    color: var(--rust);
+    line-height: 1;
+  }
+  .result-label { font-family: 'IM Fell English SC', serif; font-size: 14px; letter-spacing: 2px; color: var(--olive); margin: 8px 0 20px; }
+
+  /* MATCHING */
+  .match-wrap { max-width: 800px; margin: 0 auto; }
+  .match-instructions {
+    text-align: center;
+    color: var(--gold-light);
+    font-size: 13px;
+    font-style: italic;
+    margin-bottom: 20px;
+  }
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 20px;
+  }
+  .match-col-header {
+    font-family: 'IM Fell English SC', serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .match-item {
+    background: var(--cream);
+    border: 2px solid var(--parchment-dark);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--ink);
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+    text-align: center;
+    line-height: 1.4;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .match-item:hover { border-color: var(--gold); background: #fffbf0; }
+  .match-item.selected { border-color: var(--rust); background: #fdf0e8; box-shadow: 0 0 0 2px var(--rust); }
+  .match-item.matched { border-color: var(--olive); background: #e8f0e0; cursor: default; opacity: 0.7; }
+  .match-item.wrong-flash { border-color: var(--red); background: #f8e8e8; }
+  .match-score-bar {
+    text-align: center;
+    color: var(--gold-light);
+    font-family: 'IM Fell English SC', serif;
+    font-size: 14px;
+    letter-spacing: 1px;
+    margin-top: 20px;
+  }
+
+  /* TIMELINE */
+  .timeline {
+    position: relative;
+    max-width: 700px;
+    margin: 0 auto;
+    padding-left: 60px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 28px; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, var(--gold) 0%, var(--rust) 100%);
+  }
+  .tl-item {
+    position: relative;
+    margin-bottom: 28px;
+    background: var(--cream);
+    border: 1px solid var(--parchment-dark);
+    border-left: 3px solid var(--gold);
+    padding: 16px 18px;
+    box-shadow: 2px 3px 10px var(--shadow);
+    animation: fadeIn 0.4s ease;
+  }
+  .tl-dot {
+    position: absolute;
+    left: -50px;
+    top: 18px;
+    width: 20px; height: 20px;
+    background: var(--rust);
+    border: 3px solid var(--gold);
+    border-radius: 50%;
+    z-index: 1;
+  }
+  .tl-year {
+    position: absolute;
+    left: -85px;
+    top: 14px;
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 13px;
+    color: var(--gold-light);
+    width: 30px;
+    text-align: right;
+  }
+  .tl-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--rust);
+    margin-bottom: 6px;
+  }
+  .tl-body { font-size: 13px; line-height: 1.6; color: #2a1e0e; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--parchment);
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .section-subtitle {
+    font-style: italic;
+    color: var(--gold-light);
+    text-align: center;
+    font-size: 13px;
+    margin-bottom: 28px;
+    opacity: 0.85;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #1a1208; }
+  ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+
+  @media(max-width: 600px) {
+    .notes-grid { grid-template-columns: 1fr; }
+    .match-grid { grid-template-columns: 1fr; }
+    .nav-btn { font-size: 11px; padding: 12px 14px; }
+    .card-scene { height: 320px; }
+  }
+
+  .sep-line {
+    border: none;
+    border-top: 1px dashed rgba(200,153,42,0.3);
+    margin: 12px 0 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-badge">★ Study Blitz ★</div>
+    <h1>World War <span>I</span></h1>
+    <p class="header-sub">Complete crash course — test tomorrow, no sweat</p>
+    <div class="header-stars">✦ ✦ ✦ ✦ ✦</div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showSection('notes')">📋 Full Notes</button>
+  <button class="nav-btn" onclick="showSection('flashcards')">🃏 Flashcards</button>
+  <button class="nav-btn" onclick="showSection('quiz')">🎯 Quiz Me</button>
+  <button class="nav-btn" onclick="showSection('matching')">🔗 Matching</button>
+  <button class="nav-btn" onclick="showSection('timeline')">📅 Timeline</button>
+</nav>
+
+<div class="wrapper">
+
+  <!-- ===== NOTES ===== -->
+  <div class="section active" id="notes">
+    <h2 class="section-title">Complete Study Notes</h2>
+    <p class="section-subtitle">Everything you need — expanded with the details your crash course missed</p>
+
+    <div class="notes-grid">
+
+      <!-- CAUSES -->
+      <div class="note-card wide-card">
+        <div class="note-card-header"><span class="note-card-icon">💥</span><span class="note-card-title">Long-Term Causes — M.A.I.N.</span></div>
+        <div class="note-card-body">
+          <p><strong>Militarism</strong> — Countries built massive armies and navies. Military strength was a source of national pride. Germany and Britain had a famous <em>naval arms race</em> — both sides were trying to build more warships than the other.</p>
+          <p><strong>Alliances</strong> — Countries signed secret deals to defend each other. This turned a small assassination into a world war because each country had to back up its ally. The two sides: <strong>Allied Powers</strong> (Britain, France, Russia, later USA/Canada) vs. <strong>Central Powers</strong> (Germany, Austria-Hungary, Ottoman Empire, Bulgaria).</p>
+          <p><strong>Imperialism</strong> — European countries competed for colonies in Africa and Asia. This created tension and rivalries, especially between Britain, France, and Germany.</p>
+          <p><strong>Nationalism</strong> — Extreme pride in your own nation or ethnic group. The Balkans (southeastern Europe) was a powder keg — Slavic peoples wanted independence from Austria-Hungary. This is why the assassination of Franz Ferdinand set everything off.</p>
+          <div class="note-divider"></div>
+          <p><strong>Short-Term Cause (The Spark):</strong> On <strong>June 28, 1914</strong>, Archduke Franz Ferdinand (heir to the Austro-Hungarian throne) was assassinated in <strong>Sarajevo, Bosnia</strong> by <strong>Gavrilo Princip</strong>, a member connected to the secret nationalist group the <strong>Black Hand</strong>. Their goal: unite Slavic people and end Austro-Hungarian rule. Austria-Hungary declared war on Serbia → alliances pulled everyone in → WWI.</p>
+        </div>
+      </div>
+
+      <!-- TRENCH WARFARE -->
+      <div class="note-card">
+        <div class="note-card-header gold-top"><span class="note-card-icon">🪖</span><span class="note-card-title">Trench Warfare — What It Was REALLY Like</span></div>
+        <div class="note-card-body">
+          <p>Trenches were long ditches dug into the ground for protection. The Western Front stretched <em>700 km</em> across Europe. Soldiers lived underground for weeks at a time.</p>
+          <hr class="sep-line">
+          <p><strong>Daily Conditions:</strong></p>
+          <ul>
+            <li><strong>Mud and flooding</strong> — Trenches constantly flooded in rain. Men stood in water for days.</li>
+            <li><strong>Rats</strong> — Huge rats fed on food waste and corpses. Soldiers often woke up to rats crawling on them.</li>
+            <li><strong>Lice</strong> — Caused a disease called "trench fever." Almost every soldier had lice.</li>
+            <li><strong>Smell</strong> — Dead bodies rotted in No Man's Land and in the trenches.</li>
+            <li><strong>No sleep</strong> — "Stand-to" every dawn and dusk — soldiers had to be ready to fight, sleep was rare.</li>
+          </ul>
+          <hr class="sep-line">
+          <p><strong>Trench Foot:</strong> Caused by standing in cold, wet water for too long. Feet would rot, blister, and turn gangrenous. In severe cases, amputation was needed.</p>
+          <p><strong>Shell Shock (PTSD):</strong> Psychological trauma from constant bombardment. Symptoms: shaking, blindness with no physical cause, inability to speak, nightmares. Many soldiers were called cowards or accused of faking — it was not understood.</p>
+          <p><strong>No Man's Land:</strong> The strip of land between enemy trenches. Full of shell craters, barbed wire, unexploded shells, and rotting bodies. Crossing it meant almost certain death.</p>
+        </div>
+      </div>
+
+      <!-- ALLIANCES -->
+      <div class="note-card">
+        <div class="note-card-header olive-top"><span class="note-card-icon">🤝</span><span class="note-card-title">The Alliances</span></div>
+        <div class="note-card-body">
+          <p><strong>Allied Powers (The Allies):</strong></p>
+          <ul>
+            <li>Britain 🇬🇧</li>
+            <li>France 🇫🇷</li>
+            <li>Russia 🇷🇺 (left in 1917 — Russian Revolution)</li>
+            <li>United States 🇺🇸 (joined 1917)</li>
+            <li>Canada 🇨🇦 (as part of British Empire)</li>
+            <li>Italy (switched sides from Central to Allied)</li>
+          </ul>
+          <hr class="sep-line">
+          <p><strong>Central Powers:</strong></p>
+          <ul>
+            <li>Germany 🇩🇪</li>
+            <li>Austria-Hungary</li>
+            <li>Ottoman Empire (Turkey)</li>
+            <li>Bulgaria</li>
+          </ul>
+          <hr class="sep-line">
+          <p>Why alliances mattered: <strong>Triple Entente</strong> (France, Russia, Britain) faced the <strong>Triple Alliance</strong> (Germany, Austria-Hungary, Italy). These were pre-war agreements. When one country declared war, every ally was dragged in.</p>
+        </div>
+      </div>
+
+      <!-- BATTLES -->
+      <div class="note-card">
+        <div class="note-card-header"><span class="note-card-icon">⚔️</span><span class="note-card-title">Major Battles</span></div>
+        <div class="note-card-body">
+          <p><strong>Battle of the Somme (1916):</strong></p>
+          <ul>
+            <li>One of the bloodiest battles in all of human history</li>
+            <li>Over <strong>1 million casualties</strong> total</li>
+            <li>First day alone: <strong>57,000 British casualties</strong> — worst single day in British military history</li>
+            <li>Fought in France along the Somme River</li>
+            <li>Little ground was gained despite massive losses</li>
+            <li>Tanks were first used in battle here (September 1916)</li>
+          </ul>
+          <hr class="sep-line">
+          <p><strong>Battle of Vimy Ridge (April 9–12, 1917):</strong></p>
+          <ul>
+            <li>Located in northern France — a heavily fortified German ridge</li>
+            <li>All <strong>four Canadian divisions</strong> fought together for the first time as a single Canadian Corps</li>
+            <li>British and French had tried and failed twice before</li>
+            <li>Canadians used <strong>creeping barrage</strong> — artillery fired just ahead of advancing troops, forcing Germans to stay in their bunkers</li>
+            <li>Canadians captured the entire ridge in <strong>4 days</strong></li>
+            <li>About <strong>10,600 Canadian casualties</strong>, 3,598 killed</li>
+            <li>Major symbol of Canadian national identity — many say Canada "grew up" as a nation here</li>
+          </ul>
+          <hr class="sep-line">
+          <p><strong>Battle of Ypres (multiple, 1914–1917):</strong> Three major battles here. The second battle (1915) is where <em>poison gas was first used by Germany</em>. Canadian troops held their ground even after the gas attack.</p>
+        </div>
+      </div>
+
+      <!-- TECHNOLOGY -->
+      <div class="note-card">
+        <div class="note-card-header gold-top"><span class="note-card-icon">⚙️</span><span class="note-card-title">Technology of WWI</span></div>
+        <div class="note-card-body">
+          <p><strong>Machine Guns:</strong> Could fire <em>hundreds of rounds per minute</em>. Made charging across open ground suicidal. This is why trench warfare developed — no one could advance without massive casualties.</p>
+          <p><strong>Poison Gas:</strong></p>
+          <ul>
+            <li><strong>Chlorine gas</strong> — bright green/yellow, smelled like bleach, destroyed lungs</li>
+            <li><strong>Mustard gas</strong> — no colour/smell, most feared; caused blistering of skin, lungs, and eyes; could linger in soil for days; many soldiers went blind</li>
+            <li>Soldiers used gas masks but early ones were poor — soldiers urinated on rags as improvised filters at first</li>
+          </ul>
+          <p><strong>Tanks:</strong> First used at Battle of the Somme (1916). Designed to cross barbed wire and trenches. Early tanks were slow and broke down often, but terrified soldiers who had never seen them.</p>
+          <p><strong>Submarines (U-Boats):</strong> German submarines attacked Allied ships and supply lines. Sank merchant ships bringing food and weapons to Britain. Nearly starved Britain out of the war. Sinking of the <em>Lusitania</em> (1915) killed 1,198 people including many Americans — helped pull USA toward war.</p>
+          <p><strong>Airplanes:</strong> First war to use aircraft. Used for: scouting/reconnaissance, dogfighting (aerial combat), bombing. Pilots who shot down 5+ planes were called <strong>Aces</strong>.</p>
+          <p><strong>Artillery/Heavy Bombardment:</strong> Massive cannons fired shells for days before a battle. Created huge craters and the constant noise caused shell shock. Sometimes backfired — destroyed ground troops had to cross.</p>
+          <p><strong>Barbed Wire:</strong> Strung across No Man's Land to slow enemy advances. Soldiers got tangled and were easy targets for machine guns.</p>
+        </div>
+      </div>
+
+      <!-- HEROES -->
+      <div class="note-card">
+        <div class="note-card-header olive-top"><span class="note-card-icon">🏅</span><span class="note-card-title">Canadian Heroes</span></div>
+        <div class="note-card-body">
+          <p><strong>Francis Pegahmagabow — Sniper</strong></p>
+          <ul>
+            <li>Indigenous Canadian (Ojibwe/Anishinaabe) from Parry Island, Ontario</li>
+            <li>Most decorated Indigenous soldier in Canadian history</li>
+            <li>Most effective sniper of WWI — confirmed <strong>378 kills</strong>, captured <strong>300+ prisoners</strong></li>
+            <li>Won the <strong>Military Medal three times</strong> (extremely rare)</li>
+            <li>Famous for patience, skill, and ability to blend into surroundings</li>
+            <li>Despite his heroism, faced severe racial discrimination when he returned home — denied rights guaranteed to other veterans</li>
+          </ul>
+          <hr class="sep-line">
+          <p><strong>Billy Bishop — Pilot (Ace)</strong></p>
+          <ul>
+            <li>From Owen Sound, Ontario</li>
+            <li><strong>72 aerial victories</strong> — highest of any Allied pilot</li>
+            <li>Won the <strong>Victoria Cross</strong> (highest British/Canadian military honour) for a solo raid on a German airfield (June 1917)</li>
+            <li>Known for aggressive, solo attack style</li>
+          </ul>
+          <hr class="sep-line">
+          <p><strong>Generals:</strong> Commanded large armies. <strong>Sir Arthur Currie</strong> — Canadian general who commanded the Canadian Corps at Vimy Ridge and other victories. Some generals (like British General Haig at the Somme) were criticized for strategies that caused massive casualties with little gain — called "lions led by donkeys."</p>
+        </div>
+      </div>
+
+      <!-- WOMEN'S ROLES -->
+      <div class="note-card">
+        <div class="note-card-header"><span class="note-card-icon">💪</span><span class="note-card-title">Women's Roles</span></div>
+        <div class="note-card-body">
+          <p><strong>Before the war:</strong> Most women were expected to stay home, raise children, and do domestic work. They had limited rights and could not vote in most places.</p>
+          <hr class="sep-line">
+          <p><strong>During the war, women:</strong></p>
+          <ul>
+            <li>Worked in <strong>munitions factories</strong> making shells, bullets, and weapons (very dangerous — many died from TNT poisoning)</li>
+            <li>Became <strong>nurses</strong> — worked in field hospitals near the front lines</li>
+            <li>Took over <strong>farm work</strong> to keep food supplies going</li>
+            <li>Worked on <strong>public transportation</strong> (buses, trams)</li>
+            <li>Worked in <strong>offices and government</strong> departments</li>
+            <li>Drove <strong>ambulances</strong> near the front</li>
+          </ul>
+          <hr class="sep-line">
+          <p><strong>Impact:</strong> Women proved they could do almost any job men could do. This was a major argument for giving women the right to vote.</p>
+          <p>In Canada: Women in most provinces gained the right to vote in <strong>1918</strong> (federally). Quebec women did not vote provincially until <strong>1940</strong>.</p>
+          <p>The <em>Military Voters Act and Wartime Elections Act (1917)</em> gave female relatives of soldiers the right to vote federally — partly as a political move by Borden to support conscription.</p>
+        </div>
+      </div>
+
+      <!-- CONSCRIPTION -->
+      <div class="note-card">
+        <div class="note-card-header gold-top"><span class="note-card-icon">📜</span><span class="note-card-title">Conscription & the Military Service Act</span></div>
+        <div class="note-card-body">
+          <p><strong>What is conscription?</strong> Mandatory military service — the government forces men to join the army whether they want to or not.</p>
+          <p>By 1917, Canada had suffered enormous casualties. Voluntary enlistment had dried up. <strong>Prime Minister Robert Borden</strong> promised Britain 500,000 soldiers but couldn't fill the quota.</p>
+          <hr class="sep-line">
+          <p><strong>Military Service Act (1917):</strong></p>
+          <ul>
+            <li>Made military service compulsory for single men aged 20–45</li>
+            <li>Introduced by PM <strong>Robert Borden</strong></li>
+            <li>Passed in September 1917</li>
+          </ul>
+          <hr class="sep-line">
+          <p><strong>Why it was so controversial:</strong></p>
+          <ul>
+            <li><strong>French Canadians strongly opposed it</strong> — they felt little connection to Britain or France; their loyalty was to Canada, not European empires</li>
+            <li>Farmers also opposed it — needed sons for harvest</li>
+            <li>Labour workers opposed it</li>
+            <li>Led to the <strong>Conscription Crisis of 1917</strong> — deeply divided English vs. French Canada</li>
+            <li>Anti-conscription riots broke out in Quebec (Easter 1918 — military fired on crowds, 4 killed)</li>
+          </ul>
+          <p><strong>Robert Borden:</strong> Canada's PM during WWI (1911–1920). Also fought for Canada to sign the Treaty of Versailles separately — a step toward Canadian independence.</p>
+        </div>
+      </div>
+
+      <!-- WAR MEASURES ACT -->
+      <div class="note-card">
+        <div class="note-card-header"><span class="note-card-icon">⚖️</span><span class="note-card-title">War Measures Act</span></div>
+        <div class="note-card-body">
+          <p><strong>Passed:</strong> August 1914, at the very start of the war.</p>
+          <p>An <em>emergency law</em> that gave the Canadian government sweeping powers during wartime. Basically suspended many civil rights.</p>
+          <hr class="sep-line">
+          <p><strong>What it allowed:</strong></p>
+          <ul>
+            <li><strong>Control the economy</strong> — regulate prices, food, trade, and industry</li>
+            <li><strong>Censor the press</strong> — newspapers couldn't print things that hurt the war effort</li>
+            <li><strong>Arrest without charge</strong> — detain people without giving a reason or having a trial</li>
+            <li><strong>Deport people</strong> — remove people from Canada</li>
+            <li>Declare certain groups <strong>"enemy aliens"</strong></li>
+          </ul>
+          <hr class="sep-line">
+          <p><strong>How it was used:</strong> Immigrants from enemy countries (Germany, Austria-Hungary, Ukraine, etc.) were labeled "enemy aliens." They had to register with police and carry ID cards. Many lost jobs and voting rights. About <strong>8,500 people</strong> were placed in <em>internment camps</em> — forced labour camps in places like Banff, Ontario, Quebec.</p>
+          <p>Note: The War Measures Act was used again in WWII (against Japanese Canadians) and in the 1970 October Crisis.</p>
+        </div>
+      </div>
+
+      <!-- DISCRIMINATION -->
+      <div class="note-card">
+        <div class="note-card-header olive-top"><span class="note-card-icon">✊</span><span class="note-card-title">Discrimination During WWI</span></div>
+        <div class="note-card-body">
+          <p><strong>Enemy Aliens:</strong> Anyone from a country Canada was at war with was labeled an "enemy alien." This included Ukrainians, Germans, Austro-Hungarians — many of whom had lived in Canada for decades and were loyal Canadians.</p>
+          <ul>
+            <li>~80,000 people registered as enemy aliens</li>
+            <li>~8,500 placed in <strong>internment camps</strong></li>
+            <li>Lost jobs, property, voting rights</li>
+            <li>Forced to do hard labour in remote camps</li>
+            <li>Ukrainians were especially targeted even though Ukraine was not a separate country at the time</li>
+          </ul>
+          <hr class="sep-line">
+          <p><strong>Indigenous Soldiers:</strong> Over 4,000 Indigenous Canadians enlisted voluntarily — a higher rate per capita than any other group. They were among the best soldiers (scouts, snipers like Pegahmagabow). Despite this:</p>
+          <ul>
+            <li>Returned home to no veterans' benefits initially</li>
+            <li>Lost reserve lands while they were away</li>
+            <li>Still could not vote federally</li>
+            <li>Faced ongoing racism and poverty</li>
+          </ul>
+          <p><strong>Black Soldiers:</strong> Many Black Canadians were turned away from combat units due to racism. They were put in separate construction battalions (No. 2 Construction Battalion). Still served bravely.</p>
+        </div>
+      </div>
+
+      <!-- HOMEFRONT -->
+      <div class="note-card">
+        <div class="note-card-header"><span class="note-card-icon">🏠</span><span class="note-card-title">The Homefront</span></div>
+        <div class="note-card-body">
+          <p>The "homefront" = civilians back home supporting the war effort.</p>
+          <hr class="sep-line">
+          <p><strong>Costs:</strong></p>
+          <ul>
+            <li>Massive government spending on war → <strong>higher taxes</strong></li>
+            <li><strong>Inflation</strong> — prices rose; food cost more</li>
+            <li>National debt exploded</li>
+          </ul>
+          <p><strong>Victory Bonds (War Bonds):</strong> Citizens <em>lent</em> money to the government. Government used it to fund the war. After the war, citizens were repaid <em>with interest</em>. It was seen as a patriotic duty — posters and rallies pressured people to buy them.</p>
+          <hr class="sep-line">
+          <p><strong>Challenges:</strong></p>
+          <ul>
+            <li>Food and fuel shortages</li>
+            <li>Rationing of goods</li>
+            <li>Families living without fathers, sons, husbands</li>
+            <li>"Meatless Mondays" and "Wheatless days" to conserve food</li>
+          </ul>
+          <p><strong>Changes:</strong></p>
+          <ul>
+            <li>Women entered the workforce in massive numbers</li>
+            <li>Government took over control of industries and railways</li>
+            <li><strong>Propaganda posters</strong> everywhere — encouraging enlistment, buying bonds, hating the enemy</li>
+            <li>Income tax introduced in Canada in 1917 as a "temporary" war measure</li>
+          </ul>
+          <p><strong>Tragedies:</strong></p>
+          <ul>
+            <li>Tens of thousands of Canadians killed or wounded</li>
+            <li>Spanish Flu (1918) killed more people than the war itself</li>
+            <li>Soldiers returned with physical and mental trauma (shell shock)</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- TREATY + LEAGUE -->
+      <div class="note-card">
+        <div class="note-card-header gold-top"><span class="note-card-icon">🕊️</span><span class="note-card-title">Treaty of Versailles & League of Nations</span></div>
+        <div class="note-card-body">
+          <p><strong>When WWI Ended:</strong> November 11, 1918 — the Armistice (ceasefire agreement) was signed at the 11th hour, of the 11th day, of the 11th month. This is why we have Remembrance Day.</p>
+          <hr class="sep-line">
+          <p><strong>Treaty of Versailles — Signed June 28, 1919:</strong></p>
+          <p>Germany was forced to accept the <em>War Guilt Clause</em> — full blame for WWI. This allowed the Allies to demand:</p>
+          <ul>
+            <li><strong>Reparations</strong> — 132 billion gold marks (~$442 billion today). Germany couldn't pay.</li>
+            <li><strong>Military limits</strong> — army capped at 100,000; no submarines, no air force</li>
+            <li><strong>Loss of territory</strong> — Alsace-Lorraine returned to France; colonies stripped; Poland created from German land</li>
+            <li>The <em>Rhineland</em> was demilitarized</li>
+          </ul>
+          <p><strong>Impact:</strong> The harsh terms humiliated Germany, destroyed its economy, and created the anger and desperation that Hitler exploited to rise to power → led directly to WWII. Many historians call Versailles a "20-year armistice" rather than a peace treaty.</p>
+          <hr class="sep-line">
+          <p><strong>League of Nations (1919):</strong></p>
+          <ul>
+            <li>Proposed by US President <strong>Woodrow Wilson</strong> in his Fourteen Points</li>
+            <li>Purpose: an international body where countries solve disputes by talking instead of fighting</li>
+            <li><strong>Fatal flaw:</strong> the USA never joined! The US Senate refused to ratify it — Americans didn't want foreign entanglements</li>
+            <li>No army to enforce decisions</li>
+            <li>Countries ignored it when it suited them</li>
+            <li>Failed completely — couldn't stop Hitler or Japan in the 1930s</li>
+            <li>Replaced after WWII by the <strong>United Nations (UN)</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- POSTER ANALYSIS -->
+      <div class="note-card">
+        <div class="note-card-header olive-top"><span class="note-card-icon">🖼️</span><span class="note-card-title">Poster Analysis — Test Strategy</span></div>
+        <div class="note-card-body">
+          <p>For any propaganda poster question, hit these 3 points:</p>
+          <hr class="sep-line">
+          <p><strong>1. PURPOSE — What does it want people to DO?</strong></p>
+          <ul>
+            <li>Enlist/join the army</li>
+            <li>Buy Victory Bonds</li>
+            <li>Ration food / conserve resources</li>
+            <li>Support the war effort emotionally</li>
+            <li>Fear or hate the enemy</li>
+          </ul>
+          <p><strong>2. AUDIENCE — Who is it aimed AT?</strong></p>
+          <ul>
+            <li>Young men (join up!)</li>
+            <li>Women (encourage your husband/son to enlist)</li>
+            <li>Citizens with money (buy bonds)</li>
+            <li>All Canadians / British subjects</li>
+          </ul>
+          <p><strong>3. TECHNIQUES — How does it persuade?</strong></p>
+          <ul>
+            <li><strong>Patriotic imagery</strong> — flags, soldiers in heroic poses, national colours</li>
+            <li><strong>Emotional appeals</strong> — showing family, children, loved ones at risk</li>
+            <li><strong>Fear of the enemy</strong> — portraying Germans as monstrous (the "Hun")</li>
+            <li><strong>Guilt/shame</strong> — "What did YOU do in the war, Daddy?"</li>
+            <li><strong>National pride</strong> — "Your country needs YOU"</li>
+            <li><strong>Bandwagon</strong> — everyone else is doing it</li>
+          </ul>
+          <hr class="sep-line">
+          <p><em>Quick formula for an answer:</em> "The purpose of this poster is to [ACTION]. It targets [AUDIENCE]. It uses [TECHNIQUE] to persuade by [EXPLANATION]."</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== FLASHCARDS ===== -->
+  <div class="section" id="flashcards">
+    <h2 class="section-title">Flashcards</h2>
+    <p class="section-subtitle">Click the card to flip it. Use the arrows to navigate.</p>
+
+    <div class="fc-category-filter" id="catFilter"></div>
+
+    <div class="fc-header">
+      <div class="fc-counter" id="fcCounter">Card 1 of 50</div>
+      <div class="fc-progress-bar"><div class="fc-progress-fill" id="fcProgress" style="width:2%"></div></div>
+    </div>
+
+    <div class="card-scene" id="cardScene" onclick="flipCard()">
+      <div class="card-inner" id="cardInner">
+        <div class="card-face card-front">
+          <div class="card-label">QUESTION</div>
+          <div class="card-cat-tag" id="cardCatTag">Causes</div>
+          <div class="card-q" id="cardQ">Loading...</div>
+          <div class="card-hint">click to reveal answer</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="card-label">ANSWER</div>
+          <div class="card-q" id="cardA">...</div>
+          <div class="card-hint">click to flip back</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-controls">
+      <button class="btn btn-secondary" onclick="prevCard()">← Previous</button>
+      <button class="btn btn-outline" onclick="shuffleCards()">🔀 Shuffle</button>
+      <button class="btn btn-primary" onclick="nextCard()">Next →</button>
+    </div>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <div class="section" id="quiz">
+    <h2 class="section-title">Quiz Mode</h2>
+    <p class="section-subtitle">Multiple choice — 30 questions covering everything</p>
+    <div class="quiz-wrap">
+      <div class="quiz-score" id="quizScore">Score: 0 / 0</div>
+      <div id="quizContainer">
+        <div class="quiz-q-header" id="quizQHeader">Question 1 of 30</div>
+        <div class="quiz-q-text" id="quizQText">Loading...</div>
+        <div class="quiz-options" id="quizOptions"></div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+        <div style="text-align:center">
+          <button class="btn btn-primary" id="quizNextBtn" onclick="nextQuestion()" style="display:none">Next Question →</button>
+        </div>
+      </div>
+      <div class="quiz-result" id="quizResult">
+        <div class="result-number" id="resultNum">0</div>
+        <div class="result-label">out of 30 correct</div>
+        <p style="font-size:14px; color:var(--olive); margin-bottom:24px; font-style:italic;" id="resultMsg"></p>
+        <button class="btn btn-primary" onclick="restartQuiz()">Restart Quiz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MATCHING ===== -->
+  <div class="section" id="matching">
+    <h2 class="section-title">Matching Game</h2>
+    <p class="section-subtitle">Click a term, then click its definition to match them</p>
+    <div class="match-wrap">
+      <div class="match-score-bar" id="matchScore">Matched: 0 / 12</div>
+      <div class="match-instructions">Select a term on the left, then its match on the right</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <div class="match-col-header">TERMS</div>
+        <div class="match-col-header">DEFINITIONS</div>
+      </div>
+      <div class="match-grid" id="matchGrid"></div>
+      <div style="text-align:center;margin-top:20px">
+        <button class="btn btn-secondary" onclick="initMatching()">🔀 New Round</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TIMELINE ===== -->
+  <div class="section" id="timeline">
+    <h2 class="section-title">Timeline of WWI</h2>
+    <p class="section-subtitle">Key events in chronological order</p>
+    <div class="timeline" id="timelineEl"></div>
+  </div>
+
+</div>
+
+<script>
+// ======================= DATA =======================
+
+const flashcards = [
+  // CAUSES
+  {q:"What does M.A.I.N. stand for?", a:"Militarism, Alliances, Imperialism, Nationalism — the four long-term causes of WWI.", cat:"Causes"},
+  {q:"Who assassinated Archduke Franz Ferdinand?", a:"Gavrilo Princip, a Bosnian Serb nationalist connected to the secret group the Black Hand.", cat:"Causes"},
+  {q:"When and where was Franz Ferdinand assassinated?", a:"June 28, 1914, in Sarajevo, Bosnia.", cat:"Causes"},
+  {q:"What was the Black Hand?", a:"A secret Serbian nationalist group whose goal was to unite Slavic people and drive Austria-Hungary out of the Balkans.", cat:"Causes"},
+  {q:"Why did one assassination cause a WORLD war?", a:"Because of the alliance system — countries had treaties promising to defend each other, so one conflict pulled everyone in.", cat:"Causes"},
+  {q:"Name the Allied Powers.", a:"Britain, France, Russia (left 1917), USA (joined 1917), Canada, Italy (switched sides).", cat:"Alliances"},
+  {q:"Name the Central Powers.", a:"Germany, Austria-Hungary, the Ottoman Empire (Turkey), and Bulgaria.", cat:"Alliances"},
+  // TRENCH
+  {q:"What was No Man's Land?", a:"The deadly strip of land between enemy trenches — filled with barbed wire, shell craters, unexploded bombs, and corpses.", cat:"Trenches"},
+  {q:"What was trench foot?", a:"A condition caused by standing in cold, wet water for days. Feet would rot, blister, and become gangrenous. Could lead to amputation.", cat:"Trenches"},
+  {q:"What was shell shock?", a:"Psychological trauma (PTSD) from constant bombardment. Symptoms: shaking, inability to speak, blindness with no physical cause, nightmares.", cat:"Trenches"},
+  {q:"Name 3 horrible conditions in the trenches.", a:"Mud/flooding, rats, lice, the smell of dead bodies, no sleep, trench foot, shell shock, extreme cold.", cat:"Trenches"},
+  // BATTLES
+  {q:"What battle had 57,000 British casualties on the first day?", a:"The Battle of the Somme (1916) — the bloodiest single day in British military history.", cat:"Battles"},
+  {q:"What was significant about the Battle of Vimy Ridge?", a:"All four Canadian divisions fought together for the first time. Canadians captured a ridge the British and French had failed to take twice. April 1917.", cat:"Battles"},
+  {q:"What was the creeping barrage tactic at Vimy Ridge?", a:"Artillery fired just ahead of advancing troops, moving forward as soldiers advanced. This forced Germans to stay in bunkers while Canadians crossed safely.", cat:"Battles"},
+  {q:"What battle saw poison gas used for the first time?", a:"The Second Battle of Ypres (1915) — Germany used chlorine gas. Canadian troops held their ground.", cat:"Battles"},
+  {q:"How many Canadian casualties at Vimy Ridge?", a:"About 10,600 casualties (wounded + killed), with approximately 3,598 killed.", cat:"Battles"},
+  // TECHNOLOGY
+  {q:"Why did trench warfare develop?", a:"Machine guns made open-field charging suicidal — too many soldiers died. Digging trenches was the only way to survive.", cat:"Technology"},
+  {q:"What was mustard gas and why was it feared?", a:"A chemical weapon with no colour or smell. It caused blistering of skin, eyes, and lungs. Could blind soldiers and linger in soil for days — impossible to detect until it was too late.", cat:"Technology"},
+  {q:"When and where were tanks first used?", a:"First used at the Battle of the Somme in September 1916. Designed to cross trenches and barbed wire.", cat:"Technology"},
+  {q:"What were German U-boats?", a:"German submarines that attacked Allied supply ships. They nearly starved Britain and sank the Lusitania in 1915.", cat:"Technology"},
+  {q:"What does 'Ace' mean in WWI aviation?", a:"A pilot who shot down 5 or more enemy aircraft.", cat:"Technology"},
+  // HEROES
+  {q:"Who was Francis Pegahmagabow?", a:"An Indigenous Canadian (Ojibwe) sniper — the most decorated Indigenous soldier in Canadian history. Won the Military Medal 3 times. Had 378 confirmed kills. Still faced discrimination after returning home.", cat:"Heroes"},
+  {q:"Who was Billy Bishop?", a:"A Canadian fighter pilot from Owen Sound with 72 aerial victories — highest of any Allied pilot. Won the Victoria Cross for a solo raid on a German airfield.", cat:"Heroes"},
+  {q:"What is the Victoria Cross?", a:"The highest military honour available to British/Canadian soldiers — awarded for extreme bravery in the face of the enemy.", cat:"Heroes"},
+  {q:"What criticism was aimed at WWI generals?", a:"That they ordered soldiers to charge across open ground into machine gun fire, causing massive casualties for tiny territorial gains. Called 'lions led by donkeys.'", cat:"Heroes"},
+  // WOMEN
+  {q:"Name 3 jobs women took on during WWI.", a:"Munitions factory workers, nurses, farm workers, bus/tram drivers, ambulance drivers, office/government clerks.", cat:"Women"},
+  {q:"When did Canadian women gain the federal right to vote?", a:"1918 (federally — though female relatives of soldiers could vote in 1917 under the Wartime Elections Act).", cat:"Women"},
+  {q:"Why were munitions factories dangerous for women?", a:"Exposure to TNT and other chemicals caused 'toxic jaundice' — skin turned yellow, many died. Explosions were also common.", cat:"Women"},
+  // CONSCRIPTION
+  {q:"What was the Military Service Act?", a:"A 1917 Canadian law making military service compulsory for single men aged 20–45. Introduced by PM Robert Borden.", cat:"Conscription"},
+  {q:"Why did French Canadians oppose conscription?", a:"They felt little loyalty to Britain or France and believed it was not their war. Many felt the war was an English-Canadian/British concern.", cat:"Conscription"},
+  {q:"Who was Robert Borden?", a:"Canada's Prime Minister during WWI (1911–1920). He introduced the Military Service Act (conscription) and the War Measures Act, and pushed for Canada to sign the Treaty of Versailles independently.", cat:"Conscription"},
+  // WAR MEASURES
+  {q:"When was the War Measures Act passed?", a:"August 1914 — right at the start of WWI.", cat:"War Measures Act"},
+  {q:"Name 3 things the War Measures Act allowed the government to do.", a:"Censor the press, arrest people without charge/trial, deport people, control the economy, label people 'enemy aliens,' and intern people in camps.", cat:"War Measures Act"},
+  {q:"Who were 'enemy aliens' in WWI Canada?", a:"Immigrants from enemy countries (Germany, Austria-Hungary, Ukraine/Galicia) who were seen as potential threats. Most were loyal Canadians who had lived here for decades.", cat:"Discrimination"},
+  {q:"How many people were interned in Canadian camps during WWI?", a:"About 8,500 people, including about 5,000 Ukrainians who were technically subjects of Austria-Hungary.", cat:"Discrimination"},
+  // HOMEFRONT
+  {q:"What were Victory Bonds?", a:"A way for citizens to lend money to the government to fund the war. The government promised to repay with interest after the war. Buying them was seen as a patriotic duty.", cat:"Homefront"},
+  {q:"Name 2 changes on the Canadian homefront during WWI.", a:"Women entered the workforce; income tax was introduced (1917); government took over railways; propaganda posters everywhere; rationing of food.", cat:"Homefront"},
+  {q:"What was a tragedy of the homefront era?", a:"The Spanish Flu pandemic of 1918 killed more people worldwide than the war itself (~50 million globally). Many soldiers and civilians died from it.", cat:"Homefront"},
+  // TREATY + LEAGUE
+  {q:"What was the War Guilt Clause?", a:"Part of the Treaty of Versailles that forced Germany to accept full responsibility for WWI. This justified demanding massive reparations.", cat:"Treaty & League"},
+  {q:"What did the Treaty of Versailles require Germany to do?", a:"Accept war guilt, pay reparations (132 billion gold marks), limit army to 100,000, give up territory/colonies, demilitarize the Rhineland.", cat:"Treaty & League"},
+  {q:"Why did the Treaty of Versailles lead to WWII?", a:"Its humiliating terms devastated Germany's economy and national pride. This created the anger and desperation Hitler exploited to rise to power.", cat:"Treaty & League"},
+  {q:"What was the League of Nations and why did it fail?", a:"An international peacekeeping organization proposed by US President Woodrow Wilson. Failed because: the USA never joined, it had no army to enforce decisions, and nations ignored it when convenient.", cat:"Treaty & League"},
+  {q:"When did WWI officially end?", a:"November 11, 1918 — the Armistice (ceasefire) was signed at 11:00 AM. This is why we have Remembrance Day on November 11.", cat:"Treaty & League"},
+  // POSTER
+  {q:"Name the 3 things to analyze in a propaganda poster.", a:"PURPOSE (what it wants people to do), AUDIENCE (who it targets), and TECHNIQUES (how it persuades — patriotism, fear, guilt, emotional appeal).", cat:"Poster Analysis"},
+  {q:"Give 3 common propaganda techniques from WWI posters.", a:"Patriotic imagery (flags/heroic soldiers), guilt/shame ('what did YOU do?'), fear of the enemy (portraying Germans as monsters), bandwagon effect, emotional appeals to family.", cat:"Poster Analysis"},
+  {q:"What are 3 purposes a WWI poster might have?", a:"Encourage enlistment; encourage buying Victory Bonds; promote rationing/conservation; build hatred of the enemy; maintain civilian morale.", cat:"Poster Analysis"},
+];
+
+const categories = [...new Set(flashcards.map(c => c.cat))];
+let currentCards = [...flashcards];
+let currentCardIndex = 0;
+let isFlipped = false;
+let selectedCat = 'All';
+
+function initFlashcards() {
+  const filter = document.getElementById('catFilter');
+  filter.innerHTML = '';
+  ['All', ...categories].forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn' + (cat === selectedCat ? ' active' : '');
+    btn.textContent = cat;
+    btn.onclick = () => {
+      selectedCat = cat;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentCards = cat === 'All' ? [...flashcards] : flashcards.filter(c => c.cat === cat);
+      currentCardIndex = 0;
+      isFlipped = false;
+      document.getElementById('cardInner').classList.remove('flipped');
+      updateCard();
+    };
+    filter.appendChild(btn);
+  });
+  updateCard();
+}
+
+function updateCard() {
+  const card = currentCards[currentCardIndex];
+  document.getElementById('cardQ').textContent = card.q;
+  document.getElementById('cardA').textContent = card.a;
+  document.getElementById('cardCatTag').textContent = card.cat;
+  document.getElementById('fcCounter').textContent = `Card ${currentCardIndex + 1} of ${currentCards.length}`;
+  document.getElementById('fcProgress').style.width = `${((currentCardIndex + 1) / currentCards.length) * 100}%`;
+  isFlipped = false;
+  document.getElementById('cardInner').classList.remove('flipped');
+}
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('cardInner').classList.toggle('flipped', isFlipped);
+}
+
+function nextCard() {
+  currentCardIndex = (currentCardIndex + 1) % currentCards.length;
+  updateCard();
+}
+
+function prevCard() {
+  currentCardIndex = (currentCardIndex - 1 + currentCards.length) % currentCards.length;
+  updateCard();
+}
+
+function shuffleCards() {
+  for (let i = currentCards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [currentCards[i], currentCards[j]] = [currentCards[j], currentCards[i]];
+  }
+  currentCardIndex = 0;
+  updateCard();
+}
+
+// ======================= QUIZ =======================
+const quizQuestions = [
+  {q:"What does M.A.I.N. stand for?", opts:["Militarism, Alliances, Imperialism, Nationalism","Money, Army, Intelligence, Navy","Military, Armistice, Internment, Nationalism","Mobilization, Alliances, Industry, Nationalism"], ans:0, exp:"M.A.I.N. = Militarism, Alliances, Imperialism, Nationalism — the four long-term causes of WWI."},
+  {q:"Who assassinated Archduke Franz Ferdinand?", opts:["Kaiser Wilhelm II","Franz Josef","Gavrilo Princip","Woodrow Wilson"], ans:2, exp:"Gavrilo Princip, a Bosnian Serb nationalist connected to the Black Hand, shot Franz Ferdinand on June 28, 1914."},
+  {q:"Where did the assassination of Franz Ferdinand take place?", opts:["Vienna, Austria","Berlin, Germany","Sarajevo, Bosnia","Belgrade, Serbia"], ans:2, exp:"The assassination occurred in Sarajevo, Bosnia on June 28, 1914."},
+  {q:"What was the Black Hand?", opts:["A German spy agency","A Serbian nationalist secret society","A British anti-war group","Austria-Hungary's secret police"], ans:1, exp:"The Black Hand was a secret Serbian nationalist group that wanted to unite Slavic people and remove Austro-Hungarian rule from the Balkans."},
+  {q:"Which of these was a Central Power?", opts:["France","Russia","Canada","Ottoman Empire"], ans:3, exp:"The Central Powers were Germany, Austria-Hungary, the Ottoman Empire, and Bulgaria."},
+  {q:"What was No Man's Land?", opts:["Neutral countries like Switzerland","The sea between Britain and France","The deadly strip of land between enemy trenches","Areas not controlled by any government"], ans:2, exp:"No Man's Land was the ground between the two sides' trenches — full of barbed wire, shell craters, and corpses."},
+  {q:"What caused trench foot?", opts:["Wearing boots that were too tight","Exposure to poison gas","Standing in cold, wet water for extended periods","Frostbite from extreme cold"], ans:2, exp:"Trench foot was caused by soldiers standing in flooded, cold trenches for days. Feet would rot, blister, and could require amputation."},
+  {q:"What was 'shell shock' known as today?", opts:["Schizophrenia","PTSD (Post-Traumatic Stress Disorder)","Clinical depression","Bipolar disorder"], ans:1, exp:"Shell shock is now understood as PTSD — psychological trauma from constant bombardment and warfare."},
+  {q:"The Battle of the Somme resulted in how many casualties on its first day?", opts:["5,000 British","57,000 British","12,000 Canadian","100,000 total"], ans:1, exp:"The first day of the Battle of the Somme (July 1, 1916) saw 57,000 British casualties — the worst single day in British military history."},
+  {q:"What was special about the Battle of Vimy Ridge?", opts:["It was Canada's first battle","All four Canadian divisions fought together for the first time","Canada fought alone without British help","It ended the war"], ans:1, exp:"All four Canadian divisions fought together as a unified Canadian Corps for the first time. They captured the ridge that Britain and France had failed to take twice."},
+  {q:"What was the 'creeping barrage' tactic?", opts:["Firing artillery randomly to confuse the enemy","Moving artillery forward with advancing troops to keep Germans pinned in bunkers","A type of gas attack","Tanks moving ahead of infantry"], ans:1, exp:"The creeping barrage fired artillery shells just ahead of advancing infantry, moving forward as troops advanced. This kept Germans pinned in their bunkers."},
+  {q:"Which battle saw poison gas used for the first time?", opts:["Battle of the Somme","Battle of Vimy Ridge","Second Battle of Ypres","Battle of the Marne"], ans:2, exp:"Germany first used chlorine gas at the Second Battle of Ypres in 1915. Canadian troops held their ground despite the attack."},
+  {q:"Mustard gas was feared because:", opts:["It was bright yellow and easy to see","It had no color or smell and caused blistering of skin and eyes","It turned the air green","It exploded on contact"], ans:1, exp:"Mustard gas was colorless and odorless — soldiers couldn't detect it until symptoms appeared. It caused severe blistering of skin, eyes, and lungs."},
+  {q:"When were tanks first used in battle?", opts:["1914 at the start of the war","1915 at Ypres","1916 at the Somme","1917 at Vimy Ridge"], ans:2, exp:"Tanks were first deployed at the Battle of the Somme in September 1916."},
+  {q:"What were German U-boats?", opts:["Underwater supply tunnels","German submarines","A type of German airplane","German armoured cars"], ans:1, exp:"U-boats were German submarines that attacked Allied merchant and supply ships — they nearly cut off Britain's food supply."},
+  {q:"What is a flying 'Ace' in WWI?", opts:["A pilot ranked as a general","A pilot who flew a specific type of aircraft","A pilot who shot down 5 or more enemy aircraft","A pilot with 100+ flying hours"], ans:2, exp:"A pilot was called an Ace after shooting down 5 or more enemy aircraft."},
+  {q:"How many aerial victories did Billy Bishop have?", opts:["32","50","72","91"], ans:2, exp:"Billy Bishop had 72 aerial victories — the highest of any Allied pilot in WWI."},
+  {q:"What award did Billy Bishop win?", opts:["Military Medal","Distinguished Service Order","Victoria Cross","Order of Canada"], ans:2, exp:"Billy Bishop won the Victoria Cross — the highest military honour — for a solo raid on a German airfield in June 1917."},
+  {q:"Who was Francis Pegahmagabow?", opts:["A famous Canadian general","An Indigenous Canadian who was WWI's most successful sniper","A Canadian pilot with 72 victories","The inventor of the tank"], ans:1, exp:"Francis Pegahmagabow was an Ojibwe Canadian from Parry Island — the most decorated Indigenous soldier in Canadian history, with 378 confirmed kills."},
+  {q:"What happened to many Indigenous soldiers after they returned from WWI?", opts:["They were promoted to officers","They received extra land grants","They still faced discrimination — denied veterans' benefits and had reserve lands taken","They became famous heroes in their communities"], ans:2, exp:"Despite bravery and sacrifice, Indigenous soldiers came home to racial discrimination, no veterans' benefits, and even had reserve lands taken while they were away."},
+  {q:"What was the main job that women took on during WWI?", opts:["Fighting on the front lines","Working in munitions factories and industrial jobs","Running the government","Serving as military officers"], ans:1, exp:"Women took on munitions factory work, nursing, farming, driving, and many other jobs previously done by men — proving their essential role in the war effort."},
+  {q:"What was the Military Service Act (1917)?", opts:["A law allowing women to serve in the army","A law creating the Canadian Navy","A law making military service compulsory","A law giving veterans special benefits"], ans:2, exp:"The Military Service Act (1917) made military service mandatory for single men aged 20–45. It was introduced by PM Robert Borden."},
+  {q:"Why did French Canadians strongly oppose conscription?", opts:["They wanted to fight in the Pacific instead","They felt little loyalty to Britain or France and saw it as not their war","They thought Canada shouldn't fight at all","They preferred to fight for Germany"], ans:1, exp:"French Canadians felt that loyalty was to Canada, not the British Empire or France. They saw it as an English-Canadian/British war and resisted being forced to fight in it."},
+  {q:"Who was Canada's Prime Minister during WWI?", opts:["Wilfrid Laurier","John A. Macdonald","Robert Borden","Mackenzie King"], ans:2, exp:"Robert Borden was Canada's PM from 1911–1920. He introduced conscription and the War Measures Act and fought for Canadian autonomy after the war."},
+  {q:"When was the War Measures Act passed?", opts:["1914","1915","1917","1919"], ans:0, exp:"The War Measures Act was passed in August 1914 at the very start of WWI."},
+  {q:"What did the War Measures Act allow the government to do?", opts:["Lower taxes for soldiers","Only control food prices","Arrest people without trial, censor press, detain enemy aliens, control the economy","Declare war without Parliament's approval"], ans:2, exp:"The War Measures Act gave the government sweeping emergency powers: arrest without trial, press censorship, economic control, and internment of 'enemy aliens.'"},
+  {q:"How did citizens help pay for WWI?", opts:["By paying a special war tax","By buying Victory Bonds (lending money to the government)","By donating gold and silver","By volunteering to work for free"], ans:1, exp:"Citizens bought Victory Bonds — essentially lending money to the government, which used it to fund the war and promised to repay with interest."},
+  {q:"The Treaty of Versailles required Germany to:", opts:["Pay reparations, accept war guilt, reduce military, give up territory","Only apologize for the war","Give up its navy but keep its army","Pay reparations but keep all its territory"], ans:0, exp:"The Treaty of Versailles (1919) made Germany: accept full war guilt, pay 132 billion gold marks in reparations, cap army at 100,000, and surrender territory and colonies."},
+  {q:"Why did the League of Nations fail?", opts:["It ran out of money","The USA never joined, it had no army, and nations ignored its decisions","Too many countries joined and couldn't agree","Germany took it over"], ans:1, exp:"The League of Nations failed primarily because the USA never joined (Senate rejected it), it had no military to enforce decisions, and countries simply ignored it when convenient."},
+  {q:"For a propaganda poster, what 3 things should you analyze?", opts:["Color, size, and artist","Purpose, audience, and techniques","Date, country, and language","Characters, background, and text"], ans:1, exp:"Analyze: PURPOSE (what it wants people to do), AUDIENCE (who it targets), and TECHNIQUES (how it persuades — patriotism, fear, guilt, emotion)."},
+];
+
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+let quizOrder = [];
+
+function initQuiz() {
+  quizOrder = [...Array(quizQuestions.length).keys()].sort(() => Math.random() - 0.5);
+  quizIndex = 0; quizScore = 0; quizAnswered = false;
+  document.getElementById('quizResult').classList.remove('show');
+  document.getElementById('quizContainer').style.display = 'block';
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const q = quizQuestions[quizOrder[quizIndex]];
+  document.getElementById('quizQHeader').textContent = `Question ${quizIndex + 1} of ${quizQuestions.length}`;
+  document.getElementById('quizQText').textContent = q.q;
+  document.getElementById('quizScore').textContent = `Score: ${quizScore} / ${quizIndex}`;
+  const opts = document.getElementById('quizOptions');
+  opts.innerHTML = '';
+  const shuffled = q.opts.map((o, i) => ({o, i})).sort(() => Math.random() - 0.5);
+  shuffled.forEach(({o, i}) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = o;
+    btn.onclick = () => selectAnswer(i, q, btn, opts);
+    opts.appendChild(btn);
+  });
+  const fb = document.getElementById('quizFeedback');
+  fb.className = 'quiz-feedback';
+  fb.textContent = '';
+  document.getElementById('quizNextBtn').style.display = 'none';
+  quizAnswered = false;
+}
+
+function selectAnswer(chosen, q, btn, opts) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const correct = chosen === q.ans;
+  if (correct) quizScore++;
+  const allBtns = opts.querySelectorAll('.quiz-opt');
+  allBtns.forEach(b => { b.disabled = true; });
+  // highlight correct
+  opts.querySelectorAll('.quiz-opt').forEach((b, idx) => {
+    const realIdx = [...opts.querySelectorAll('.quiz-opt')].indexOf(b);
+  });
+  allBtns.forEach(b => {
+    // find which option this button represents
+    const bText = b.textContent;
+    const correctText = q.opts[q.ans];
+    if (bText === correctText) b.classList.add('correct');
+    else if (b === btn && !correct) b.classList.add('wrong');
+  });
+  const fb = document.getElementById('quizFeedback');
+  fb.textContent = (correct ? '✓ Correct! ' : '✗ Wrong. ') + q.exp;
+  fb.className = 'quiz-feedback show ' + (correct ? 'correct' : 'wrong');
+  document.getElementById('quizNextBtn').style.display = 'inline-block';
+}
+
+function nextQuestion() {
+  quizIndex++;
+  if (quizIndex >= quizQuestions.length) {
+    document.getElementById('quizContainer').style.display = 'none';
+    const res = document.getElementById('quizResult');
+    res.classList.add('show');
+    document.getElementById('resultNum').textContent = quizScore;
+    const pct = Math.round((quizScore / quizQuestions.length) * 100);
+    let msg = pct >= 90 ? "Outstanding! You're ready for anything." : pct >= 70 ? "Great work! Review the ones you missed." : pct >= 50 ? "Getting there — do another round on the flashcards." : "Keep studying — focus on the Full Notes section.";
+    document.getElementById('resultMsg').textContent = `${pct}% — ${msg}`;
+    document.getElementById('quizScore').textContent = `Final Score: ${quizScore} / ${quizQuestions.length}`;
+  } else {
+    loadQuestion();
+  }
+}
+
+function restartQuiz() { initQuiz(); }
+
+// ======================= MATCHING =======================
+const matchPairs = [
+  {term:"Gavrilo Princip", def:"Assassinated Archduke Franz Ferdinand in 1914"},
+  {term:"Vimy Ridge", def:"Major Canadian victory — all 4 divisions fought together (1917)"},
+  {term:"Shell Shock", def:"Psychological trauma (PTSD) from constant bombardment"},
+  {term:"War Measures Act", def:"Emergency law allowing arrest without trial and press censorship"},
+  {term:"Military Service Act", def:"1917 law making military service compulsory in Canada"},
+  {term:"Victory Bonds", def:"Citizens lent money to government to fund the war effort"},
+  {term:"Francis Pegahmagabow", def:"Indigenous Canadian sniper with 378 kills, won Military Medal 3x"},
+  {term:"Billy Bishop", def:"Canadian pilot with 72 victories, won the Victoria Cross"},
+  {term:"Trench Foot", def:"Condition from standing in flooded trenches — feet rotted"},
+  {term:"Treaty of Versailles", def:"1919 peace treaty that blamed Germany and demanded reparations"},
+  {term:"League of Nations", def:"Post-war peacekeeping body that failed when USA refused to join"},
+  {term:"Robert Borden", def:"Canada's PM who introduced conscription and the War Measures Act"},
+];
+
+let matchSelected = null;
+let matchedPairs = 0;
+
+function initMatching() {
+  matchedPairs = 0;
+  matchSelected = null;
+  document.getElementById('matchScore').textContent = 'Matched: 0 / 12';
+  const pairs = matchPairs.sort(() => Math.random() - 0.5);
+  const terms = pairs.map(p => p.term).sort(() => Math.random() - 0.5);
+  const defs = pairs.map(p => p.def).sort(() => Math.random() - 0.5);
+  const grid = document.getElementById('matchGrid');
+  grid.innerHTML = '';
+  const maxLen = Math.max(terms.length, defs.length);
+  for (let i = 0; i < maxLen; i++) {
+    if (terms[i] !== undefined) {
+      const el = document.createElement('div');
+      el.className = 'match-item';
+      el.textContent = terms[i];
+      el.dataset.value = terms[i];
+      el.dataset.type = 'term';
+      el.onclick = () => selectMatchItem(el);
+      grid.appendChild(el);
+    }
+    if (defs[i] !== undefined) {
+      const el = document.createElement('div');
+      el.className = 'match-item';
+      el.textContent = defs[i];
+      el.dataset.value = defs[i];
+      el.dataset.type = 'def';
+      el.onclick = () => selectMatchItem(el);
+      grid.appendChild(el);
+    }
+  }
+}
+
+function selectMatchItem(el) {
+  if (el.classList.contains('matched')) return;
+  if (!matchSelected) {
+    el.classList.add('selected');
+    matchSelected = el;
+    return;
+  }
+  if (matchSelected === el) { el.classList.remove('selected'); matchSelected = null; return; }
+  // check if they match
+  const pairForSelected = matchPairs.find(p => p.term === matchSelected.dataset.value || p.def === matchSelected.dataset.value);
+  const isMatch = (matchSelected.dataset.type !== el.dataset.type) &&
+    ((pairForSelected.term === matchSelected.dataset.value && pairForSelected.def === el.dataset.value) ||
+     (pairForSelected.def === matchSelected.dataset.value && pairForSelected.term === el.dataset.value));
+  if (isMatch) {
+    matchSelected.classList.remove('selected');
+    matchSelected.classList.add('matched');
+    el.classList.add('matched');
+    matchedPairs++;
+    document.getElementById('matchScore').textContent = `Matched: ${matchedPairs} / 12`;
+    matchSelected = null;
+    if (matchedPairs === 12) setTimeout(() => alert('🎉 All matched! Great job!'), 200);
+  } else {
+    el.classList.add('wrong-flash');
+    matchSelected.classList.add('wrong-flash');
+    const prev = matchSelected;
+    setTimeout(() => { prev.classList.remove('selected','wrong-flash'); el.classList.remove('wrong-flash'); }, 700);
+    matchSelected = null;
+  }
+}
+
+// ======================= TIMELINE =======================
+const timelineEvents = [
+  {year:"1914", title:"Assassination of Franz Ferdinand", body:"June 28 — Archduke Franz Ferdinand assassinated in Sarajevo by Gavrilo Princip. Austria-Hungary declares war on Serbia. Alliance system pulls all major powers into conflict."},
+  {year:"1914", title:"War Measures Act", body:"Canadian government passes the War Measures Act — grants sweeping emergency powers including censorship, arrest without trial, and control of the economy."},
+  {year:"1914", title:"Trench Warfare Begins", body:"The Western Front stabilizes into a network of trenches stretching 700 km across Europe. Soldiers begin living underground in horrific conditions."},
+  {year:"1915", title:"Second Battle of Ypres", body:"Germany uses poison gas (chlorine) for the first time in war. Canadian troops hold their ground despite the attack. Gas masks become essential equipment."},
+  {year:"1916", title:"Battle of the Somme", body:"July–November. One of the bloodiest battles in history — 57,000 British casualties on Day 1 alone. Over 1 million total casualties. Tanks used in battle for the first time (September)."},
+  {year:"1917", title:"Battle of Vimy Ridge", body:"April 9–12. All four Canadian divisions fight together and capture the ridge using the creeping barrage tactic. Britain and France had failed twice. ~3,598 Canadians killed."},
+  {year:"1917", title:"Military Service Act (Conscription)", body:"PM Robert Borden introduces mandatory military service. Deeply divides English and French Canada. Conscription Crisis — anti-conscription riots in Quebec."},
+  {year:"1917", title:"USA Enters the War", body:"April — USA joins the Allied Powers after Germany's unrestricted submarine warfare and the Zimmermann Telegram (Germany's proposal to Mexico to attack USA)."},
+  {year:"1917", title:"Women Win Right to Vote (Federal)", body:"Wartime Elections Act gives female relatives of soldiers the vote. Women gain full federal voting rights in 1918."},
+  {year:"1918", title:"WWI Ends — Armistice", body:"November 11 at 11:00 AM — the Armistice is signed. Fighting stops on the Western Front. Canada has suffered over 60,000 dead. The date becomes Remembrance Day."},
+  {year:"1918", title:"Spanish Flu", body:"A global flu pandemic kills ~50 million people worldwide — more than the war itself. Both soldiers and civilians are devastated."},
+  {year:"1919", title:"Treaty of Versailles", body:"June 28 — Germany forced to: accept war guilt, pay 132 billion gold marks in reparations, cap military at 100,000, and give up territory. Canada signs separately — a step toward independence."},
+  {year:"1919", title:"League of Nations Created", body:"Proposed by US President Woodrow Wilson. Meant to prevent future wars. Fatal flaw: the USA never joined. The League has no army and is ignored by powerful nations. Fails by the 1930s."},
+];
+
+function initTimeline() {
+  const el = document.getElementById('timelineEl');
+  el.innerHTML = '';
+  timelineEvents.forEach(ev => {
+    const item = document.createElement('div');
+    item.className = 'tl-item';
+    item.innerHTML = `
+      <div class="tl-dot"></div>
+      <div class="tl-year">${ev.year}</div>
+      <div class="tl-title">${ev.title}</div>
+      <div class="tl-body">${ev.body}</div>
+    `;
+    el.appendChild(item);
+  });
+}
+
+// ======================= NAV =======================
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ======================= INIT =======================
+initFlashcards();
+initQuiz();
+initMatching();
+initTimeline();
+</script>
+</body>
+</html>
